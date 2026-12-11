@@ -1,0 +1,26 @@
+"use client";
+
+import { useRouter } from "next/navigation";
+import { type ReactNode, useEffect } from "react";
+import { useGetMe } from "@/hooks";
+import { DashboardSkeleton } from "./dashboard-skeleton";
+
+const AuthGuard = ({ children }: { children: ReactNode }) => {
+  const { data, isPending, isError } = useGetMe();
+  const router = useRouter();
+
+  useEffect(() => {
+    if (isPending) return;
+    if (isError || !data) {
+      router.replace("/login");
+    }
+  }, [isPending, isError, data, router]);
+
+  if (isPending) return <DashboardSkeleton />;
+
+  if (isError || !data) return null;
+
+  return <>{children}</>;
+};
+
+export default AuthGuard;

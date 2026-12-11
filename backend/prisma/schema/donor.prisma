@@ -1,0 +1,23 @@
+model Donor {
+  id String @id @default(uuid())
+
+  userId String @unique
+  user   User   @relation(fields: [userId], references: [id], onDelete: Cascade)
+
+  donorRequests DonorRequest[]
+
+  bloodGroup    BloodGroup
+  gender        Gender
+  phone         String
+  address       String
+  district      String
+  availability  Boolean    @default(true)
+  dateOfBirth   DateTime   @db.Date
+  lastDonatedAt DateTime?
+
+  createdAt DateTime @default(now())
+  updatedAt DateTime @updatedAt
+
+  @@index([bloodGroup, district, availability])
+  @@map("donors")
+}

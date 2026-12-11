@@ -1,0 +1,76 @@
+enum UserRole {
+  PATIENT
+  DONOR
+  HOSPITAL
+  ADMIN
+  SUPER_ADMIN
+}
+
+enum Gender {
+  MALE
+  FEMALE
+  OTHER
+}
+
+enum AuthProvider {
+  CREDENTIALS
+  GOOGLE
+}
+
+enum UserStatus {
+  ACTIVE
+  BLOCKED
+}
+
+enum BloodGroup {
+  A_POSITIVE  @map("A+")
+  A_NEGATIVE  @map("A-")
+  B_POSITIVE  @map("B+")
+  B_NEGATIVE  @map("B-")
+  AB_POSITIVE @map("AB+")
+  AB_NEGATIVE @map("AB-")
+  O_POSITIVE  @map("O+")
+  O_NEGATIVE  @map("O-")
+}
+
+enum BloodRequestStatus {
+  PENDING
+  APPROVED
+  REJECTED
+  MATCHING
+  FULFILLED
+  EXPIRED
+}
+
+enum DonorRequestStatus {
+  PENDING
+  INTERESTED
+  DECLINED
+  ACCEPTED
+  CANCELLED
+  WITHDRAWN
+  COMPLETED
+}
+
+enum FundCampaignStatus {
+  PENDING
+  APPROVED
+  REJECTED
+  ACTIVE
+  COMPLETED
+  CANCELLED
+  EXPIRED
+}
+
+enum PaymentMethod {
+  BKASH
+  SSLCOMMERZ
+  STRIPE
+}
+
+enum PaymentStatus {
+  UNPAID
+  PAID
+  FAILED
+  CANCELLED
+}

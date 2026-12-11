@@ -1,0 +1,70 @@
+
+services:
+  life-drop-db:
+    image: postgres:17-alpine
+    container_name: life-drop-db
+    ports:
+      - "5432:5432"
+    environment:
+       - POSTGRES_USER=postgres
+       - POSTGRES_PASSWORD=secret123
+       - POSTGRES_DB=life-drop-db
+    volumes:
+      - life-drop-data:/var/lib/postgresql/data
+    restart: always
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U postgres -d life-drop-db"]
+      interval: 10s
+      timeout: 5s
+      retries: 5
+      start_period: 10s
+
+  life-drop-backend:
+    build:
+      context: ./backend
+      dockerfile: Dockerfile
+    container_name: life-drop-server
+    ports:
+      - "5000:5000"
+    working_dir: /app
+    volumes:
+      - ./backend:/app
+      - server-node-modules:/app/node_modules
+      - server-logs:/app/logs
+    env_file:
+      - ./backend/.env
+    environment:
+      CHOKIDAR_USEPOLLING: "1"
+      CHOKIDAR_INTERVAL: "300" 
+    restart: unless-stopped
+    depends_on:
+      life-drop-db:
+        condition: service_healthy
+  
+  life-drop-frontend:
+    build:
+      context: ./frontend
+      dockerfile: Dockerfile
+    container_name: lifeDrop-client
+    restart: unless-stopped
+    depends_on:
+      life-drop-backend:
+        condition: service_started
+    ports:
+      - "3000:3000"
+    volumes:
+       - ./frontend:/app
+       - client-node-modules:/app/node_modules
+    env_file:
+      - ./frontend/.env
+    environment:
+      CHOKIDAR_USEPOLLING: "1"
+      CHOKIDAR_INTERVAL: "300"
+      WATCHPACK_POLLING: "true"
+    working_dir: /app
+
+volumes:
+  life-drop-data:
+  server-node-modules:
+  server-logs:
+  client-node-modules:

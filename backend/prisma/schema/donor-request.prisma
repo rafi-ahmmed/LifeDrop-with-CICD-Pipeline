@@ -1,0 +1,17 @@
+model DonorRequest {
+  id String @id @default(uuid())
+
+  donorId String
+  donor   Donor  @relation(fields: [donorId], references: [id], onDelete: Cascade)
+
+  requestId    String
+  bloodRequest BloodRequest @relation(fields: [requestId], references: [id], onDelete: Cascade)
+
+  status    DonorRequestStatus @default(PENDING)
+  message   String?
+  createdAt DateTime           @default(now())
+  updatedAt DateTime           @updatedAt
+
+  @@unique([donorId, requestId])
+  @@map("donor_requests")
+}
