@@ -93,7 +93,7 @@ jobs:
           context: ./frontend
           file: ./frontend/Dockerfile.prod
           build-args: |
-            NEXT_PUBLIC_API_URL=/api/v1
+            NEXT_PUBLIC_API_URL=https://life-drop-backend.onrender.com/api/v1
           push: true
           tags: |
             rafiahmmed/life-drop-frontend:prod
