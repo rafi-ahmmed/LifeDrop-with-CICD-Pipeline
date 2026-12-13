@@ -1,0 +1,50 @@
+
+services:
+  life-drop-backend:
+    build:
+      context: ./backend
+      dockerfile: Dockerfile.prod
+    image: life-drop-backend:prod
+    container_name: life-drop-prod-server
+    expose:
+      - "5000"
+    env_file:
+      - ./backend/.env.prod
+    environment:
+      NODE_ENV: production
+    volumes:
+      - server-logs:/app/logs
+    restart: unless-stopped
+
+  life-drop-frontend:
+    build:
+      context: ./frontend
+      dockerfile: Dockerfile.prod
+      args:
+        NEXT_PUBLIC_API_URL: /api/v1
+    image: life-drop-frontend:prod
+    container_name: life-drop-prod-client
+    expose:
+      - "3000"
+    env_file:
+      - ./frontend/.env.prod
+    environment:
+      NODE_ENV: production
+    restart: unless-stopped
+    depends_on:
+      - life-drop-backend
+
+  life-drop-nginx:
+    image: nginx
+    container_name: life-drop-prod-nginx
+    ports:
+      - "80:80"
+    volumes:
+      - ./nginx/life-drop.conf:/etc/nginx/conf.d/default.conf:ro
+    depends_on:
+      - life-drop-backend
+      - life-drop-frontend
+    restart: unless-stopped
+
+volumes:
+  server-logs:

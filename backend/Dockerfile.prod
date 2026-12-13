@@ -1,0 +1,57 @@
+
+# Stage 1: Base
+FROM node:24-alpine AS base
+
+WORKDIR /app
+
+
+# Stage 2: Dependencies
+FROM base AS deps
+
+COPY package*.json ./
+
+RUN npm ci
+
+
+# Stage 3: Builder
+FROM deps AS builder
+
+COPY . .
+
+# Generate Prisma Client
+RUN npx prisma generate
+
+# Build TypeScript
+RUN npm run build
+
+# Remove development dependencies
+RUN npm prune --omit=dev
+
+
+# Stage 4: Production
+FROM base AS runner
+
+ENV NODE_ENV=production
+
+# Copy production dependencies
+COPY --from=builder /app/package*.json ./
+COPY --from=builder /app/node_modules ./node_modules
+
+# Copy compiled application
+COPY --from=builder /app/dist ./dist
+
+COPY --from=builder /app/src/templates ./src/templates
+
+# Copy Prisma schema, migrations and generated client
+COPY --from=builder /app/prisma ./prisma
+
+# Copy Prisma configuration
+COPY --from=builder /app/prisma7.config.ts ./prisma7.config.ts
+
+EXPOSE 5000
+
+# Run database migration and start server
+# CMD ["sh", "-c", "npx prisma migrate deploy --schema=prisma/schema/schema.prisma && npm start"]
+CMD ["sh", "-c", "npx prisma migrate deploy --config=prisma7.config.ts && npm start"]
+
+
