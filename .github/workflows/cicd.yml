@@ -13,7 +13,7 @@ permissions:
 
 concurrency:
   group: life-drop-production
-  cancel-in-progress: true
+  cancel-in-progress: false
 
 jobs:
   quality:
